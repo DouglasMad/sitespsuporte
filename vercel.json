@@ -7,12 +7,22 @@
       "permanent": true
     },
     {
+      "source": "/br/",
+      "destination": "https://www.spsuporte.com.br/",
+      "permanent": true
+    },
+    {
       "source": "/br/:path*",
       "destination": "https://www.spsuporte.com.br/:path*",
       "permanent": true
     },
     {
       "source": "/pt",
+      "destination": "https://www.spsuporte.pt/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/",
       "destination": "https://www.spsuporte.pt/",
       "permanent": true
     },

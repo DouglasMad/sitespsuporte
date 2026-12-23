@@ -14,7 +14,13 @@ const TEXT = IS_BR ? {
   copied: 'Pedido copiado ✓',
   copyManually: 'Selecione o texto acima e copie.',
   pause: 'Pausar a rotação dos projetos',
-  resume: 'Retomar a rotação dos projetos'
+  resume: 'Retomar a rotação dos projetos',
+  cookieText: 'Usamos cookies do Google Analytics para entender como o site é visitado. Eles só são ativados se você aceitar.',
+  cookieMore: 'Saiba mais',
+  cookieAccept: 'Aceitar',
+  cookieReject: 'Recusar',
+  cookieLabel: 'Aviso de cookies',
+  cookieSettings: 'Preferências de cookies'
 } : {
   openMenu: 'Abrir menu',
   closeMenu: 'Fechar menu',
@@ -24,8 +30,21 @@ const TEXT = IS_BR ? {
   copied: 'Pedido copiado ✓',
   copyManually: 'Selecione o texto acima e copie-o.',
   pause: 'Pausar a rotação dos projetos',
-  resume: 'Retomar a rotação dos projetos'
+  resume: 'Retomar a rotação dos projetos',
+  cookieText: 'Usamos cookies do Google Analytics para perceber como o site é visitado. Só são ativados se aceitar.',
+  cookieMore: 'Saber mais',
+  cookieAccept: 'Aceitar',
+  cookieReject: 'Recusar',
+  cookieLabel: 'Aviso de cookies',
+  cookieSettings: 'Preferências de cookies'
 };
+
+// Cada domínio tem o seu contêiner do Google Tag Manager (com o GA4 lá dentro).
+// Fora destes domínios (testes locais, pré-visualizações da Vercel) nada é carregado.
+const GTM_ID = /(^|\.)spsuporte\.com\.br$/.test(location.hostname) ? 'GTM-5T9JWVBZ'
+  : /(^|\.)spsuporte\.pt$/.test(location.hostname) ? 'GTM-NWPFPCKZ'
+  : null;
+const CONSENT_KEY = 'sp-cookies';
 
 document.addEventListener('DOMContentLoaded', () => {
   const year = byId('year');
@@ -36,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupWhatsappFloat();
   setupCarousel();
   setupMotion();
+  setupConsent();
 });
 
 function setupMenu() {
@@ -289,4 +309,97 @@ function setupMotion() {
       document.querySelectorAll('.motion-reveal,.motion-chart').forEach(el => el.classList.add('is-visible'));
     }
   });
+}
+
+// Consentimento de cookies (RGPD/LGPD): o Google Tag Manager e o Analytics
+// só carregam depois de o visitante aceitar. A escolha fica guardada no navegador.
+function readConsent() {
+  try { return localStorage.getItem(CONSENT_KEY); } catch { return null; }
+}
+
+function saveConsent(value) {
+  try { localStorage.setItem(CONSENT_KEY, value); } catch { /* modo privado: vale só nesta visita */ }
+}
+
+function gtag() { window.dataLayer.push(arguments); }
+
+function loadAnalytics() {
+  if (!GTM_ID || window.spAnalyticsLoaded) return;
+  window.spAnalyticsLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  gtag('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+  document.head.appendChild(script);
+}
+
+function revokeAnalytics() {
+  if (window.spAnalyticsLoaded) gtag('consent', 'update', { analytics_storage: 'denied' });
+  // Apaga os cookies _ga já criados, no domínio atual e no domínio principal.
+  const domains = ['', location.hostname, '.' + location.hostname.replace(/^www\./, '')];
+  document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(name => name.startsWith('_ga'))
+    .forEach(name => domains.forEach(domain => {
+      document.cookie = name + '=; Max-Age=0; path=/' + (domain ? '; domain=' + domain : '');
+    }));
+}
+
+function setupConsent() {
+  if (!GTM_ID) return;
+  const choice = readConsent();
+  if (choice === 'accepted') loadAnalytics();
+
+  const banner = document.createElement('section');
+  banner.className = 'cookie-banner';
+  banner.setAttribute('aria-label', TEXT.cookieLabel);
+  banner.hidden = true;
+  banner.innerHTML = '<p></p><div class="cookie-actions">'
+    + '<button type="button" class="btn ghost" data-consent="rejected"></button>'
+    + '<button type="button" class="btn lime" data-consent="accepted"></button></div>';
+  const text = banner.querySelector('p');
+  text.textContent = TEXT.cookieText + ' ';
+  const more = document.createElement('a');
+  more.href = '/privacidade.html#cookies';
+  more.textContent = TEXT.cookieMore;
+  text.appendChild(more);
+  banner.querySelector('[data-consent="rejected"]').textContent = TEXT.cookieReject;
+  banner.querySelector('[data-consent="accepted"]').textContent = TEXT.cookieAccept;
+  document.body.appendChild(banner);
+
+  const show = open => {
+    banner.hidden = !open;
+    document.body.classList.toggle('has-cookie-banner', open);
+  };
+
+  banner.addEventListener('click', event => {
+    const button = event.target.closest('[data-consent]');
+    if (!button) return;
+    const value = button.dataset.consent;
+    saveConsent(value);
+    if (value === 'accepted') loadAnalytics();
+    else revokeAnalytics();
+    show(false);
+  });
+
+  // Ligação no rodapé para mudar de ideias a qualquer momento.
+  const links = document.querySelector('.footer-links');
+  if (links) {
+    const settings = document.createElement('button');
+    settings.type = 'button';
+    settings.className = 'link-button';
+    settings.textContent = TEXT.cookieSettings;
+    settings.addEventListener('click', () => {
+      show(true);
+      banner.querySelector('[data-consent="accepted"]').focus();
+    });
+    links.appendChild(settings);
+  }
+
+  if (choice !== 'accepted' && choice !== 'rejected') show(true);
 }

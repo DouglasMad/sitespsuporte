@@ -231,6 +231,16 @@ form .btn { width: 100%; }
 .whatsapp-float:hover { transform: translateY(-3px); }
 .whatsapp-float svg { width: 22px; height: 22px; }
 .whatsapp-float.is-hidden { opacity: 0; visibility: hidden; }
+.link-button { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Aviso de cookies */
+.cookie-banner { position: fixed; left: 24px; bottom: 24px; z-index: 20; max-width: 440px; padding: 22px; border-radius: 12px; background: var(--ink); color: #fff; box-shadow: 0 12px 40px #112b4a40; font-size: 14px; line-height: 1.6; }
+.cookie-banner[hidden] { display: none; }
+.cookie-banner p { margin: 0 0 16px; color: var(--on-dark); }
+.cookie-banner a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.cookie-actions { display: flex; gap: 10px; }
+.cookie-actions .btn { flex: 1; padding: 12px 18px; }
+.cookie-banner :focus-visible { outline-color: var(--green); }
 
 /* Páginas de texto */
 .page-header { padding: 60px 0 10px; }
@@ -328,15 +338,17 @@ form .btn { width: 100%; }
   .js .carousel-controls { padding: 0 25px 22px; }
   section { padding: 45px 0; }
   .site-footer { flex-direction: column; align-items: start; }
+  .cookie-banner { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  .has-cookie-banner .whatsapp-float { opacity: 0; visibility: hidden; }
   .sectiontop { margin-bottom: 25px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn, .site-nav a, .service, .service a, .service.motion-reveal, .motion-reveal, .portfolio-card, .portfolio-card.motion-reveal, .project-shot, .whatsapp-float, .chart.motion-chart .bar, .chart.motion-chart .trend, .js .project-slides > .project, .carousel-controls button, .carousel-dot::before { transition: none; }
+  .btn, .site-nav a, .service, .service a, .service.motion-reveal, .motion-reveal, .portfolio-card, .portfolio-card.motion-reveal, .project-shot, .whatsapp-float, .cookie-actions .btn, .chart.motion-chart .bar, .chart.motion-chart .trend, .js .project-slides > .project, .carousel-controls button, .carousel-dot::before { transition: none; }
   .motion-reveal { opacity: 1; transform: none; }
   .chart.motion-chart .bar { transform: none; }
   .chart.motion-chart .trend { clip-path: none; }
   .project::before { animation: none; display: none; }
-  .btn:hover, .service:hover, .service.motion-reveal:hover, .portfolio-card:hover, .project-shot:hover, .whatsapp-float:hover { transform: none; }
+  .btn:hover, .service:hover, .service.motion-reveal:hover, .portfolio-card:hover, .project-shot:hover, .whatsapp-float:hover, .cookie-actions .btn:hover { transform: none; }
 }

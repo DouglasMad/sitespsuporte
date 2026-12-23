@@ -190,6 +190,26 @@ h3 { font-size: 20px; font-weight: 800; letter-spacing: -.4px; }
 .bi-bars i:nth-child(7) { height: 80%; }
 .bi-note { font-size: 10px; color: var(--on-dark); }
 
+/* Visuais ilustrativos dos produtos (agenda, funil e canal de denúncias) */
+.app-mock { display: flex; flex-direction: column; gap: 6%; padding: 5% 6%; overflow: hidden; background: linear-gradient(135deg, var(--ink), #28567a); color: #fff; }
+.mock-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; }
+.mock-head span { font-size: 10px; color: var(--on-dark); white-space: nowrap; }
+.mock-agenda { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.mock-agenda div { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-left: 3px solid var(--green); border-radius: 4px; background: #ffffff14; font-size: 10px; white-space: nowrap; }
+.mock-agenda div:nth-child(even) { border-left-color: #ffffff55; }
+.mock-agenda b { font-variant-numeric: tabular-nums; }
+.mock-agenda em { margin-left: auto; font-style: normal; color: var(--on-dark); }
+.mock-kanban { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mock-kanban div { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 6px; background: #ffffff14; }
+.mock-kanban small { font-size: 10px; color: var(--on-dark); }
+.mock-kanban i { height: 18%; min-height: 10px; border-radius: 4px; background: #ffffff40; }
+.mock-kanban i.won { background: var(--green); }
+.mock-code { align-self: flex-start; padding: 8px 12px; border: 1px dashed #ffffff66; border-radius: 6px; font-size: 13px; font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.mock-steps { display: flex; gap: 6px; }
+.mock-steps span { flex: 1; padding-top: 8px; border-top: 3px solid #ffffff40; font-size: 10px; color: var(--on-dark); }
+.mock-steps span.done { border-top-color: var(--green); color: #fff; }
+.app-mock .bi-note { margin-top: auto; }
+
 /* Processo */
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: 40px; }
 .steps article { position: relative; padding-top: 38px; }
@@ -301,7 +321,8 @@ form .btn { width: 100%; }
   .service h3 { margin: 0; font-size: 18px; }
   .service p { margin: 5px 0 8px; }
   .service a { margin: 0; }
-  .portfolio-body p, .bi-note, .bi-tiles { display: none; }
+  .portfolio-body p, .bi-note, .bi-tiles, .mock-head span, .mock-agenda em, .mock-steps, .mock-kanban small { display: none; }
+  .mock-code { font-size: 10px; letter-spacing: 0; }
   .portfolio-body { padding: 14px; }
   .portfolio-body small { font-size: 10px; letter-spacing: 1px; }
   .portfolio-body h3 { margin: 6px 0 8px; font-size: 16px; }

@@ -1,7 +1,31 @@
 document.documentElement.classList.add('js');
 
-const WHATSAPP_NUMBER = '351964848813';
 const byId = id => document.getElementById(id);
+
+// O mesmo script serve o site de Portugal e o do Brasil: o <html> indica a versão.
+const IS_BR = document.documentElement.lang === 'pt-BR';
+const WHATSAPP_NUMBER = document.documentElement.dataset.whatsapp || '351964848813';
+const TEXT = IS_BR ? {
+  openMenu: 'Abrir menu',
+  closeMenu: 'Fechar menu',
+  required: 'Preencha este campo.',
+  ready: 'Seu pedido está pronto. Abra o WhatsApp e envie a mensagem.',
+  copy: 'Copiar pedido',
+  copied: 'Pedido copiado ✓',
+  copyManually: 'Selecione o texto acima e copie.',
+  pause: 'Pausar a rotação dos projetos',
+  resume: 'Retomar a rotação dos projetos'
+} : {
+  openMenu: 'Abrir menu',
+  closeMenu: 'Fechar menu',
+  required: 'Preencha este campo.',
+  ready: 'O seu pedido está pronto. Abra o WhatsApp e envie a mensagem.',
+  copy: 'Copiar pedido',
+  copied: 'Pedido copiado ✓',
+  copyManually: 'Selecione o texto acima e copie-o.',
+  pause: 'Pausar a rotação dos projetos',
+  resume: 'Retomar a rotação dos projetos'
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   const year = byId('year');
@@ -22,7 +46,7 @@ function setupMenu() {
   const setOpen = open => {
     menu.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    toggle.setAttribute('aria-label', open ? TEXT.closeMenu : TEXT.openMenu);
   };
 
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
@@ -55,7 +79,7 @@ function setupForm() {
   textFields.forEach(field => {
     field.addEventListener('input', () => field.setCustomValidity(''));
     field.addEventListener('invalid', () => {
-      if (!field.value.trim()) field.setCustomValidity('Preencha este campo.');
+      if (!field.value.trim()) field.setCustomValidity(TEXT.required);
     });
   });
 
@@ -64,7 +88,7 @@ function setupForm() {
 
     const empty = textFields.find(field => !field.value.trim());
     if (empty) {
-      empty.setCustomValidity('Preencha este campo.');
+      empty.setCustomValidity(TEXT.required);
       empty.reportValidity();
       return;
     }
@@ -79,17 +103,17 @@ function setupForm() {
     send.href = url;
     send.hidden = false;
     copy.hidden = false;
-    copy.textContent = 'Copiar pedido';
-    result.textContent = 'O seu pedido está pronto. Abra o WhatsApp e envie a mensagem.';
+    copy.textContent = TEXT.copy;
+    result.textContent = TEXT.ready;
     window.open(url, '_blank', 'noopener,noreferrer');
   });
 
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(summary);
-      copy.textContent = 'Pedido copiado ✓';
+      copy.textContent = TEXT.copied;
     } catch {
-      result.textContent = summary + '\nSelecione o texto acima e copie-o.';
+      result.textContent = summary + '\n' + TEXT.copyManually;
     }
   });
 }
@@ -97,7 +121,7 @@ function setupForm() {
 // O botão flutuante não deve tapar o dashboard do topo nem o formulário.
 function setupWhatsappFloat() {
   const float = document.querySelector('.whatsapp-float');
-  const zones = [byId('inicio'), byId('contacto')].filter(Boolean);
+  const zones = [byId('inicio'), byId('contacto') || byId('contato')].filter(Boolean);
   if (!float || !zones.length || !('IntersectionObserver' in window)) return;
 
   const visible = new Set();
@@ -148,7 +172,7 @@ function setupCarousel() {
   const setPlaying = value => {
     playing = value;
     toggle.classList.toggle('is-paused', !playing);
-    toggle.setAttribute('aria-label', playing ? 'Pausar a rotação dos projetos' : 'Retomar a rotação dos projetos');
+    toggle.setAttribute('aria-label', playing ? TEXT.pause : TEXT.resume);
     carousel.querySelector('.project-slides').setAttribute('aria-live', playing ? 'off' : 'polite');
     restart();
   };
@@ -212,7 +236,7 @@ function setupCarousel() {
 
 function formatCount(el, value) {
   const [integer, decimals] = value.toFixed(Number(el.dataset.decimals || 0)).split('.');
-  return integer.replace(/\B(?=(\d{3})+$)/g, '.') + (decimals ? ',' + decimals : '') + (el.dataset.suffix || '');
+  return (el.dataset.prefix || '') + integer.replace(/\B(?=(\d{3})+$)/g, '.') + (decimals ? ',' + decimals : '') + (el.dataset.suffix || '');
 }
 
 function animateCounts() {
